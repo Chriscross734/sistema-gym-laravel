@@ -22,16 +22,16 @@ class AuthenticatedSessionController extends Controller
     /**
      * Handle an incoming authentication request.
      */
-    public function store(LoginRequest $request): RedirectResponse
+    public function store(LoginRequest $request)
 {
     $request->authenticate();
-
     $request->session()->regenerate();
 
-    // CAMBIA ESTA LÍNEA:
-    // Antes: return redirect()->intended(route('dashboard', absolute: false));
-    
-    return redirect()->intended('dashboard'); // Esto lo manda a tu página principal de GymByte
+    if ($request->user()->role === 'admin') {
+        return redirect()->intended('/admin/dashboard');
+    }
+
+    return redirect()->intended('/dashboard');
 }
 
     /**

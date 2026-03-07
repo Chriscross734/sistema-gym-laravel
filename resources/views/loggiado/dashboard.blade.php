@@ -18,17 +18,20 @@
             </div>
 
             <nav class="flex-1 space-y-2">
-                <a href="#" class="flex items-center space-x-3 bg-orange-600 text-white p-3 rounded-xl font-bold text-sm">
+                <a href="/dashboard" class="flex items-center space-x-3 text-gray-500 hover:text-white p-3 rounded-xl text-sm transition group">
                     <i class="fas fa-th-large w-5"></i> <span>Dashboard</span>
                 </a>
-                <a href="/entrenamientos" class="flex items-center space-x-3 text-gray-500 hover:text-white p-3 rounded-xl text-sm transition">
+                <a href="/Entrenamientos" class="flex items-center space-x-3 bg-orange-600 text-white p-3 rounded-xl font-bold text-sm shadow-lg shadow-orange-900/20">
                     <i class="fas fa-dumbbell w-5"></i> <span>Entrenamientos</span>
                 </a>
-                <a href="/dieta" class="flex items-center space-x-3 text-gray-500 hover:text-white p-3 rounded-xl text-sm transition">
+                <a href="/dieta" class="flex items-center space-x-3 text-gray-500 hover:text-white p-3 rounded-xl text-sm transition group">
                     <i class="fas fa-utensils w-5"></i> <span>Plan de Dieta</span>
                 </a>
-                <a href="/horario" class="flex items-center space-x-3 text-gray-500 hover:text-white p-3 rounded-xl text-sm transition">
+                <a href="/horario" class="flex items-center space-x-3 text-gray-500 hover:text-white p-3 rounded-xl text-sm transition group">
                     <i class="fas fa-calendar-alt w-5"></i> <span>Mi Horario</span>
+                </a>
+                <a href="/tiendalog" class="flex items-center space-x-3 text-gray-500 hover:text-white p-3 rounded-xl text-sm transition group">
+                    <i class="fas fa-shopping-cart w-5 group-hover:text-orange-500"></i> <span>Tienda</span>
                 </a>
             </nav>
 

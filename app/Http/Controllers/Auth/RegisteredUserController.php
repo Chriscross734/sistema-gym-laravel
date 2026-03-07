@@ -29,22 +29,24 @@ class RegisteredUserController extends Controller
      */
     public function store(Request $request): RedirectResponse
 {
-    // ... (aquí hay código de validación)
+   $request->validate([
+    'name' => ['required', 'string', 'max:255'], // Cambiado '-' por ':'
+    'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
+    'password' => ['required', 'confirmed', Rules\Password::defaults()],
+    'role' => ['required', 'string'], 
+    ]);
 
     $user = User::create([
         'name' => $request->name,
         'email' => $request->email,
         'password' => Hash::make($request->password),
+        'role' => $request->role, // Guardamos el rol ('atleta' por defecto en el HTML)
     ]);
 
     event(new Registered($user));
-
     Auth::login($user);
 
-    // CAMBIA ESTO:
-    // return redirect(route('dashboard', absolute: false));
-
-    // POR ESTO:
-    return redirect('/'); 
+    // Aquí también puedes aplicar la lógica de redirección si quieres
+    return redirect($user->role === 'admin' ? '/admin/dashboard' : '/dashboard');
 }
 }

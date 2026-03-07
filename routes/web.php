@@ -4,63 +4,71 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AnalizadorController;
 use App\Http\Controllers\ClienteController;
 use App\Http\Controllers\EntrenadorController;
+use App\Http\Controllers\DashboardController; // Agregado
+use App\Http\Controllers\Admin\AtletaController;
 
+/*
+|--------------------------------------------------------------------------
+| Rutas Públicas (Sin Login)
+|--------------------------------------------------------------------------
+*/
 Route::get('/', function () {
-    return view('/welcome'); 
-
+    return view('welcome'); 
 });
+
 Route::get('/analizador', [AnalizadorController::class, 'index'])->name('analizador.index');
 Route::post('/analizador', [AnalizadorController::class, 'analizar'])->name('analizador.analizar');
+Route::get('/nosotros', function () { return view('sobreNosotros.sobre'); });
+Route::get('/tienda', function () { return view('Tienda.Tindex'); });
+Route::get('/precios', function () { return view('Pricing.precios'); });
+Route::get('/rutinas', function () { return view('Rutinas.rutinasVista'); });
 
-Route::get('/clientes/create', [ClienteController::class, 'create'])->name('clientes.create');
-Route::post('/clientes/store', [ClienteController::class, 'store'])->name('clientes.store');
-Route::get('/clientes/{id}/edit', [ClienteController::class, 'edit'])->name('clientes.edit');
-Route::put('/clientes/{id}', [ClienteController::class, 'update'])->name('clientes.update');
-Route::delete('/clientes/{id}', [ClienteController::class, 'destroy'])->name('clientes.destroy');
-Route::get('/clientes', [ClienteController::class, 'index'])->name('clientes.index');
+/*
+|--------------------------------------------------------------------------
+| Rutas Protegidas (Requieren Auth)
+|--------------------------------------------------------------------------
+*/
+Route::middleware(['auth'])->group(function () {
 
-Route::get('/entrenadores/create', [EntrenadorController::class, 'create'])->name('entrenadores.create');
-Route::post('/entrenadores', [EntrenadorController::class, 'store'])->name('entrenadores.store');
-Route::get('/entrenadores/{id}/edit', [EntrenadorController::class, 'edit'])->name('entrenadores.edit');
-Route::put('/entrenadores/{id}', [EntrenadorController::class, 'update'])->name('entrenadores.update');
-Route::delete('/entrenadores/{id}', [EntrenadorController::class, 'destroy'])->name('entrenadores.destroy');
-Route::get('/entrenadores', [EntrenadorController::class, 'index'])->name('entrenadores.index');
-Route::delete('/entrenadores/{id}', [EntrenadorController::class, 'destroy'])->name('entrenadores.destroy');
-Route::get('/clientes/pdf', [ClienteController::class, 'generarPDF'])
-     ->name('clientes.pdf');
+    // --- Vistas del Atleta (Usuario Logueado Común) ---
+    Route::get('/dashboard', function () { return view('loggiado.dashboard'); })->name('dashboard');
+    Route::get('/Entrenamientos', function () { return view('loggiado.entrenamientos'); })->name('entrenamientos');
+    Route::get('/dieta', function () { return view('loggiado.dieta'); })->name('dieta');
+    Route::get('/horario', function () { return view('loggiado.horario'); })->name('horario');
+    Route::get('/tiendalog', function () { return view('loggiado.tiendaloggiado'); })->name('tiendalog');
 
-Route::get('/entrenadores/pdf', [EntrenadorController::class, 'generarPDF'])
-     ->name('entrenadores.pdf');
+    /*
+    |----------------------------------------------------------------------
+    | Rutas de Administración (Solo Administradores con prefijo /admin)
+    |----------------------------------------------------------------------
+    */
+    Route::prefix('admin')->middleware(['can:admin-access'])->group(function () {
+        
+        // Dashboard Principal (Cargado desde el Controlador para evitar errores de variables)
+        Route::get('/dashboard', [DashboardController::class, 'index'])->name('admin.dashboard');
 
-     Route::get('/rutinas', function () {
-    return view('Rutinas.rutinasVista');
-}); // <-- Aquí faltaba cerrar la llave y el paréntesis
+        // Gestión de Atletas (CRUD Completo)
+        Route::get('/atletas', [AtletaController::class, 'index'])->name('admin.atletas');
+        Route::post('/atletas', [AtletaController::class, 'store'])->name('admin.atletas.store');
+        Route::put('/atletas/{id}', [AtletaController::class, 'update'])->name('admin.atletas.update');
+        Route::delete('/atletas/{id}', [AtletaController::class, 'destroy'])->name('admin.atletas.destroy');
+        Route::get('/atletas/{id}', [AtletaController::class, 'show'])->name('admin.atletas.show');
+        Route::post('/atletas/{id}/stats', [AtletaController::class, 'storeStat'])->name('admin.atletas.stats.store');
 
-// Ruta para Sobre Nosotros
-     Route::get('/nosotros', function () {
-    return view('sobreNosotros.sobre');
+        // Otras secciones administrativas
+        Route::get('/suscripciones', function () { return view('admin.subscripciones.index'); })->name('admin.suscripciones');
+        Route::get('/equipamiento', function () { return view('admin.equipamiento.index'); })->name('admin.equipamiento');
+        Route::get('/reportes', function () { return view('admin.reportes.index'); })->name('admin.reportes');
+
+        // Gestión de Clientes (Legacy / Otros roles)
+        Route::resource('clientes', ClienteController::class)->names('clientes');
+        Route::get('/clientes-pdf', [ClienteController::class, 'generarPDF'])->name('clientes.pdf');
+
+        // Gestión de Entrenadores
+        Route::resource('entrenadores', EntrenadorController::class)->names('entrenadores');
+        Route::get('/entrenadores-pdf', [EntrenadorController::class, 'generarPDF'])->name('entrenadores.pdf');
+    });
 });
-    // Ruta para la Tienda
-Route::get('/tienda', function () {
-    // Esto busca el archivo en: resources/views/Tienda/index.blade.php
-    return view('Tienda.Tindex');
-});
-Route::get('/precios', function () {
-    // Esto busca: resources/views/Precios/index.blade.php
-    return view('Pricing.precios');
-});
-    Route::get('/dashboard', function () {
-    return view('loggiado.dashboard');
-})->middleware(['auth'])->name('dashboard');
-Route::get('/entrenamientos', function () {
-    return view('loggiado.entrenamientos');
-})->middleware(['auth'])->name('entrenamientos');
-Route::get('/dieta', function () {
-    return view('loggiado.dieta');
-})->middleware(['auth'])->name('dieta');
-Route::get('/horario', function () {
-    return view('loggiado.horario');
-})->middleware(['auth'])->name('horario');
 
-// Al final de tu archivo web.php
+// Scaffolding de Autenticación (Breeze/Jetstream)
 require __DIR__.'/auth.php';

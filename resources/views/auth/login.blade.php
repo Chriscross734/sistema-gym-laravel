@@ -48,35 +48,46 @@
                 @endif
 
                 <form method="POST" action="{{ route('login') }}" class="space-y-5">
-                    @csrf
+    @csrf
 
-                    <div class="relative group">
-                        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-orange-600 transition-colors">
-                            <i class="fas fa-user"></i>
-                        </span>
-                        <input type="email" name="email" value="{{ old('email') }}" required autofocus 
-                               class="w-full bg-gray-50 border-none rounded-2xl py-4 pl-12 pr-4 text-gray-900 text-sm focus:ring-2 focus:ring-orange-600 outline-none shadow-sm"
-                               placeholder="Correo Electrónico">
-                    </div>
+    <div class="relative group">
+        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-orange-600 transition-colors">
+            <i class="fas fa-user"></i>
+        </span>
+        <input type="email" name="email" value="{{ old('email') }}" required autofocus 
+               class="w-full bg-gray-50 border-none rounded-2xl py-4 pl-12 pr-4 text-gray-900 text-sm focus:ring-2 focus:ring-orange-600 outline-none shadow-sm"
+               placeholder="Correo Electrónico">
+    </div>
 
-                    <div class="relative group">
-                        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-orange-600 transition-colors">
-                            <i class="fas fa-lock"></i>
-                        </span>
-                        <input type="password" name="password" required 
-                               class="w-full bg-gray-50 border-none rounded-2xl py-4 pl-12 pr-4 text-gray-900 text-sm focus:ring-2 focus:ring-orange-600 outline-none shadow-sm"
-                               placeholder="Contraseña">
-                    </div>
+    <div class="relative group">
+        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-orange-600 transition-colors">
+            <i class="fas fa-lock"></i>
+        </span>
+        <input type="password" name="password" required 
+               class="w-full bg-gray-50 border-none rounded-2xl py-4 pl-12 pr-4 text-gray-900 text-sm focus:ring-2 focus:ring-orange-600 outline-none shadow-sm"
+               placeholder="Contraseña">
+    </div>
 
-                    <button type="submit" class="w-full bg-[#1e2d5b] hover:bg-orange-600 text-white py-4 rounded-2xl text-xs font-black uppercase tracking-[0.2em] transition-all duration-300 shadow-lg active:scale-95 mt-4">
-                        Iniciar Sesión
-                    </button>
+    <div class="flex items-center px-2">
+        <input type="checkbox" name="remember" id="remember" class="rounded border-gray-300 text-orange-600 shadow-sm focus:ring-orange-600">
+        <label for="remember" class="ml-2 text-[10px] font-bold text-gray-400 uppercase tracking-widest cursor-pointer">Recordarme</label>
+    </div>
 
-                    <p class="text-center text-[11px] font-bold text-gray-400 uppercase mt-6 tracking-tight">
-                        ¿No tienes una cuenta? 
-                        <a href="{{ route('register') }}" class="text-orange-600 hover:underline">Regístrate aquí</a>
-                    </p>
-                </form>
+    @if ($errors->any())
+        <div class="px-2 text-red-600 text-[10px] font-black uppercase tracking-wide">
+            <i class="fas fa-exclamation-triangle mr-1"></i> Credenciales incorrectas.
+        </div>
+    @endif
+
+    <button type="submit" class="w-full bg-[#1e2d5b] hover:bg-orange-600 text-white py-4 rounded-2xl text-xs font-black uppercase tracking-[0.2em] transition-all duration-300 shadow-lg active:scale-95 mt-4">
+        Iniciar Sesión
+    </button>
+
+    <p class="text-center text-[11px] font-bold text-gray-400 uppercase mt-6 tracking-tight">
+        ¿No tienes una cuenta? 
+        <a href="{{ route('register') }}" class="text-orange-600 hover:underline">Regístrate aquí</a>
+    </p>
+</form>
             </div>
         </div>
     </div>

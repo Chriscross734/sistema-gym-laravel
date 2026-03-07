@@ -41,59 +41,61 @@
                     <p class="text-gray-400 text-[10px] font-bold uppercase tracking-widest mt-1">Regístrate para comenzar tu transformación</p>
                 </div>
 
-                <form method="POST" action="{{ route('register') }}" class="space-y-4">
-                    @csrf
+               <form method="POST" action="{{ route('register') }}" class="space-y-4">
+    @csrf
 
-                    <div class="relative group">
-                        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-orange-600 transition-colors">
-                            <i class="fas fa-id-card text-xs"></i>
-                        </span>
-                        <input id="name" type="text" name="name" :value="old('name')" required autofocus 
-                               class="w-full bg-gray-50 border-none rounded-2xl py-3.5 pl-11 pr-4 text-gray-900 text-sm focus:ring-2 focus:ring-orange-600 outline-none shadow-sm"
-                               placeholder="Nombre Completo">
-                        <x-input-error :messages="$errors->get('name')" class="mt-1 text-[10px] font-bold text-red-500 uppercase px-2" />
-                    </div>
+    <input type="hidden" name="role" value="atleta">
 
-                    <div class="relative group">
-                        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-orange-600 transition-colors">
-                            <i class="fas fa-envelope text-xs"></i>
-                        </span>
-                        <input id="email" type="email" name="email" :value="old('email')" required 
-                               class="w-full bg-gray-50 border-none rounded-2xl py-3.5 pl-11 pr-4 text-gray-900 text-sm focus:ring-2 focus:ring-orange-600 outline-none shadow-sm"
-                               placeholder="Correo Electrónico">
-                        <x-input-error :messages="$errors->get('email')" class="mt-1 text-[10px] font-bold text-red-500 uppercase px-2" />
-                    </div>
+    <div class="relative group">
+        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-orange-600 transition-colors">
+            <i class="fas fa-id-card text-xs"></i>
+        </span>
+        <input id="name" type="text" name="name" value="{{ old('name') }}" required autofocus 
+               class="w-full bg-gray-50 border-none rounded-2xl py-3.5 pl-11 pr-4 text-gray-900 text-sm focus:ring-2 focus:ring-orange-600 outline-none shadow-sm"
+               placeholder="Nombre Completo">
+        @error('name') <p class="mt-1 text-[10px] font-bold text-red-500 uppercase px-2">{{ $message }}</p> @enderror
+    </div>
 
-                    <div class="relative group">
-                        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-orange-600 transition-colors">
-                            <i class="fas fa-lock text-xs"></i>
-                        </span>
-                        <input id="password" type="password" name="password" required 
-                               class="w-full bg-gray-50 border-none rounded-2xl py-3.5 pl-11 pr-4 text-gray-900 text-sm focus:ring-2 focus:ring-orange-600 outline-none shadow-sm"
-                               placeholder="Crear Contraseña">
-                        <x-input-error :messages="$errors->get('password')" class="mt-1 text-[10px] font-bold text-red-500 uppercase px-2" />
-                    </div>
+    <div class="relative group">
+        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-orange-600 transition-colors">
+            <i class="fas fa-envelope text-xs"></i>
+        </span>
+        <input id="email" type="email" name="email" value="{{ old('email') }}" required 
+               class="w-full bg-gray-50 border-none rounded-2xl py-3.5 pl-11 pr-4 text-gray-900 text-sm focus:ring-2 focus:ring-orange-600 outline-none shadow-sm"
+               placeholder="Correo Electrónico">
+        @error('email') <p class="mt-1 text-[10px] font-bold text-red-500 uppercase px-2">{{ $message }}</p> @enderror
+    </div>
 
-                    <div class="relative group">
-                        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-orange-600 transition-colors">
-                            <i class="fas fa-check-circle text-xs"></i>
-                        </span>
-                        <input id="password_confirmation" type="password" name="password_confirmation" required 
-                               class="w-full bg-gray-50 border-none rounded-2xl py-3.5 pl-11 pr-4 text-gray-900 text-sm focus:ring-2 focus:ring-orange-600 outline-none shadow-sm"
-                               placeholder="Confirmar Contraseña">
-                    </div>
+    <div class="relative group">
+        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-orange-600 transition-colors">
+            <i class="fas fa-lock text-xs"></i>
+        </span>
+        <input id="password" type="password" name="password" required 
+               class="w-full bg-gray-50 border-none rounded-2xl py-3.5 pl-11 pr-4 text-gray-900 text-sm focus:ring-2 focus:ring-orange-600 outline-none shadow-sm"
+               placeholder="Crear Contraseña">
+        @error('password') <p class="mt-1 text-[10px] font-bold text-red-500 uppercase px-2">{{ $message }}</p> @enderror
+    </div>
 
-                    <button type="submit" class="w-full bg-[#1e2d5b] hover:bg-orange-600 text-white py-4 rounded-2xl text-xs font-black uppercase tracking-[0.2em] transition-all duration-300 shadow-lg active:scale-95 mt-4">
-                        Registrarme Ahora
-                    </button>
+    <div class="relative group">
+        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-orange-600 transition-colors">
+            <i class="fas fa-check-circle text-xs"></i>
+        </span>
+        <input id="password_confirmation" type="password" name="password_confirmation" required 
+               class="w-full bg-gray-50 border-none rounded-2xl py-3.5 pl-11 pr-4 text-gray-900 text-sm focus:ring-2 focus:ring-orange-600 outline-none shadow-sm"
+               placeholder="Confirmar Contraseña">
+    </div>
 
-                    <div class="text-center mt-6">
-                        <p class="text-[11px] font-bold text-gray-400 uppercase tracking-tight">
-                            ¿Ya tienes una cuenta? 
-                            <a href="{{ route('login') }}" class="text-orange-600 hover:underline">Inicia Sesión</a>
-                        </p>
-                    </div>
-                </form>
+    <button type="submit" class="w-full bg-[#1e2d5b] hover:bg-orange-600 text-white py-4 rounded-2xl text-xs font-black uppercase tracking-[0.2em] transition-all duration-300 shadow-lg active:scale-95 mt-4">
+        Registrarme Ahora
+    </button>
+
+    <div class="text-center mt-6">
+        <p class="text-[11px] font-bold text-gray-400 uppercase tracking-tight">
+            ¿Ya tienes una cuenta? 
+            <a href="{{ route('login') }}" class="text-orange-600 hover:underline">Inicia Sesión</a>
+        </p>
+    </div>
+</form>
             </div>
         </div>
     </div>
