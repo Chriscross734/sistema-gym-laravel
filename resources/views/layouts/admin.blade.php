@@ -17,6 +17,7 @@
 <body class="bg-[#050505] text-white"> 
 
     <div class="flex min-h-screen">
+        {{-- Sidebar --}}
         <aside class="w-64 bg-zinc-950 border-r border-white/5 flex flex-col p-6 sticky top-0 h-screen hidden lg:flex">
             <div class="text-2xl font-black italic uppercase tracking-tighter mb-10">
                 <span class="text-white">Gym</span><span class="text-cyan-500">Byte</span>
@@ -30,8 +31,8 @@
                    class="flex items-center space-x-3 p-3 rounded-2xl text-sm transition group {{ request()->routeIs('admin.atletas') ? 'bg-cyan-600 text-white shadow-lg shadow-cyan-900/30' : 'text-gray-500 hover:text-white' }}">
                     <i class="fas fa-users w-5"></i> <span>Atletas</span>
                 </a>
-                <a href="{{ route('admin.suscripciones') }}" 
-                   class="flex items-center space-x-3 p-3 rounded-2xl text-sm transition group {{ request()->routeIs('admin.suscripciones') ? 'bg-cyan-600 text-white shadow-lg shadow-cyan-900/30' : 'text-gray-500 hover:text-white' }}">
+                <a href="{{ route('admin.subscriptions.index') }}" 
+                   class="flex items-center space-x-3 p-3 rounded-2xl text-sm transition group {{ request()->routeIs('admin.subscriptions.*') ? 'bg-cyan-600 text-white shadow-lg shadow-cyan-900/30' : 'text-gray-500 hover:text-white' }}">
                     <i class="fas fa-credit-card w-5"></i> <span>Suscripciones</span>
                 </a>
                 <a href="{{ route('admin.equipamiento') }}" 
@@ -52,6 +53,7 @@
             </form>
         </aside>
 
+        {{-- Main Content --}}
         <main class="flex-1 p-8">
             <header class="flex justify-between items-center mb-10">
                 <div>
@@ -61,18 +63,22 @@
                 
                 <div class="flex items-center space-x-4">
                     <div class="text-right">
-                        <p class="text-sm font-black uppercase italic">{{ Auth::user()->name }}</p>
+                        {{-- Verificación para evitar errores si no hay login --}}
+                        <p class="text-sm font-black uppercase italic">{{ Auth::user()->name ?? 'Admin User' }}</p>
                         <p class="text-[10px] text-cyan-500 uppercase tracking-widest font-black">Administrator</p>
                     </div>
                     <div class="w-12 h-12 bg-zinc-900 border border-white/10 rounded-2xl flex items-center justify-center font-black text-xl text-cyan-500 shadow-lg">
-                        {{ substr(Auth::user()->name, 0, 1) }}
+                        {{ substr(Auth::user()->name ?? 'A', 0, 1) }}
                     </div>
                 </div>
             </header>
 
+            {{-- Aquí es donde se inyecta el contenido de tus vistas --}}
             @yield('content')
         </main>
     </div>
 
+    {{-- Stack para scripts adicionales si los necesitas --}}
+    @stack('scripts')
 </body>
 </html>

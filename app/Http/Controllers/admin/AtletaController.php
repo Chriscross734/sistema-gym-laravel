@@ -4,136 +4,183 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
-use App\Models\Atleta;
+use App\Models\Payment;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB; // Necesario para la transacción
-use Illuminate\Support\Facades\Hash; // Necesario para encriptar password
-use Illuminate\Support\Str; // Necesario para generar el código QR random
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
+use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
 class AtletaController extends Controller
 {
+    /**
+     * Listado de atletas para la matriz de administración.
+     */
     public function index()
-{
-    // Buscamos usuarios con rol atleta y cargamos su relación de la tabla 'atletas'
-    $atletas = User::where('role', 'atleta')
-                   ->with('atleta') // Esto evita el error de "propiedad no encontrada"
-                   ->latest() 
-                   ->get();
+    {
+        $atletas = User::where('role', 'atleta')->with('atleta')->latest()->get();
+        return view('admin.atletas.index', compact('atletas'));
+    }
 
-    return view('admin.atletas.index', compact('atletas'));
-}
-
+    /**
+     * Registro de nuevo atleta con transacción de pago y perfil.
+     */
     public function store(Request $request)
     {
-        // 1. Validar los datos
         $request->validate([
             'name'      => 'required|string|max:255',
             'email'     => 'required|email|unique:users',
             'password'  => 'required|min:8',
             'plan_tipo' => 'required',
             'vence_el'  => 'required|date',
-            'peso_kg'   => 'nullable|numeric',
         ]);
 
         try {
-            // El DB::transaction asegura que si falla el paso 3, se borre el paso 2 (integridad total)
-            DB::transaction(function () use ($request) {
-                
-                // 2. Crear el Usuario base (para el Login)
-                $user = User::create([
-                    'name'     => $request->name,
-                    'email'    => $request->email,
-                    'password' => Hash::make($request->password),
-                    'role'     => 'atleta',
-                ]);
+            DB::beginTransaction();
 
-                // 3. Crear el Perfil Bio-métrico vinculado al usuario
-                // El método atleta() viene de la relación que definiremos abajo
-                $user->atleta()->create([
-                    'plan_tipo' => $request->plan_tipo,
-                    'vence_el'  => $request->vence_el,
-                    'codigo_qr' => 'QR-' . strtoupper(Str::random(8)),
-                    'peso_kg'   => $request->peso_kg,
-                ]);
-            });
+            $user = User::create([
+                'name'     => $request->name,
+                'email'    => $request->email,
+                'password' => Hash::make($request->password),
+                'role'     => 'atleta',
+            ]);
 
-            return back()->with('success', 'Atleta sincronizado con éxito.');
+            $user->atleta()->create([
+                'plan_tipo' => $request->plan_tipo,
+                'vence_el'  => $request->vence_el,
+                'codigo_qr' => 'QR-' . strtoupper(Str::random(8)),
+            ]);
+
+            $plan = DB::table('plans')->where('slug', $request->plan_tipo)->first();
+            $precio = $plan ? $plan->precio : 0;
+
+            Payment::create([
+                'user_id'        => $user->id,
+                'monto'          => $precio,
+                'estado'         => 'COMPLETADO',
+                'plan_nombre'    => $request->plan_tipo,
+                'transaction_id' => 'TRX-' . strtoupper(Str::random(10)),
+                'metodo_pago'    => 'SISTEMA_ADMIN'
+            ]);
+
+            DB::commit();
+            return redirect()->route('admin.atletas')->with('success', 'ATLETA REGISTRADO Y PAGO SINCRONIZADO');
 
         } catch (\Exception $e) {
-            // Si algo sale mal, devolvemos el error
-            return back()->with('error', 'Error en la matriz de datos: ' . $e->getMessage());
+            DB::rollBack();
+            return back()->with('error', 'FALLO TÉCNICO: ' . $e->getMessage())->withInput();
         }
     }
-    public function destroy($id)
-{
-    try {
+
+    /**
+     * Inspeccionar perfil detallado del atleta (El "Ojo").
+     */
+    public function show($id)
+    {
+        $atleta = User::with(['atleta', 'healthStats'])->findOrFail($id);
+        return view('admin.atletas.show', compact('atleta'));
+    }
+
+    /**
+     * Actualizar datos del atleta (El "Lápiz").
+     */
+    public function update(Request $request, $id)
+    {
         $user = User::findOrFail($id);
-        
-        // Al tener SoftDeletes en ambos, se ocultan pero la data sigue ahí
-        $user->atleta()->delete(); 
-        $user->delete(); 
 
-        return back()->with('success', 'Atleta desconectado del sistema (Acceso restringido).');
-    } catch (\Exception $e) {
-        return back()->with('error', 'Error al intentar ocultar: ' . $e->getMessage());
-    }
-}
-public function update(Request $request, $id)
-{
-    // 1. Validar los datos que vienen del formulario
-    $request->validate([
-        'name'      => 'required|string|max:255',
-        'email'     => 'required|email|unique:users,email,' . $id,
-        'plan_tipo' => 'required',
-        'vence_el'  => 'required|date',
-    ]);
-
-    // 2. Buscar al usuario (Atleta)
-    $user = User::findOrFail($id);
-
-    // 3. Actualizar datos básicos del User
-    $user->update([
-        'name'  => $request->name,
-        'email' => $request->email,
-    ]);
-
-    // 4. Actualizar datos específicos de la tabla 'atletas' (relación)
-    // Asumiendo que tu modelo User tiene una relación llamada 'atleta'
-    if ($user->atleta) {
-        $user->atleta->update([
-            'plan_tipo' => $request->plan_tipo,
-            'vence_el'  => $request->vence_el,
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|unique:users,email,'.$user->id,
         ]);
+
+        $user->update([
+            'name' => $request->name,
+            'email' => $request->email,
+        ]);
+
+        if ($request->filled('password')) {
+            $user->update(['password' => Hash::make($request->password)]);
+        }
+
+        if ($user->atleta) {
+            $user->atleta->update([
+                'plan_tipo' => $request->plan_tipo,
+                'vence_el'  => $request->vence_el,
+            ]);
+        }
+
+        return redirect()->route('admin.atletas')->with('success', 'REGISTRO ACTUALIZADO EN LA MATRIZ');
     }
 
-    // 5. Redirigir con el mensaje Cyberpunk de éxito
-    return redirect()->route('admin.atletas')
-                     ->with('success', 'BIO-DATA ACTUALIZADA: PROTOCOLO COMPLETADO');
-}
-public function show($id)
-{
-    $atleta = User::with(['atleta', 'healthStats' => function($query) {
-        $query->orderBy('created_at', 'asc');
-    }])->findOrFail($id);
+    /**
+     * Eliminar atleta (El "Bote de basura").
+     */
+    public function destroy($id)
+    {
+        $user = User::findOrFail($id);
+        $user->delete(); // SoftDelete si está configurado, si no, borrado físico.
 
-    return view('admin.atletas.show', compact('atleta'));
-}
-public function storeStat(Request $request, $id)
+        return redirect()->route('admin.atletas')->with('success', 'ATLETA PURGADO DEL SISTEMA');
+    }
+
+    /**
+     * Guardar estadísticas biométricas (Peso/Altura).
+     */
+    public function storeStat(Request $request, $id)
+    {
+        $request->validate([
+            'peso_kg' => 'required|numeric|min:1',
+            'altura'  => 'required|numeric|min:1',
+        ]);
+
+        DB::table('health_stats')->insert([
+            'user_id'    => $id,
+            'peso_kg'    => $request->peso_kg,
+            'altura'     => $request->altura,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        return back()->with('success', 'BIOMETRÍA ACTUALIZADA: DATOS SINCRONIZADOS');
+    }
+
+    /**
+     * Generar Carnet Digital para el propio Atleta (Ruta /mi-carnet).
+     */
+    public function miCarnet()
+    {
+        $user = auth()->user();
+        
+        if (!$user->atleta) {
+            $user->atleta = (object)[
+                'plan_tipo' => 'Atleta Pro',
+                'codigo_qr' => 'GB-' . $user->id . str_pad($user->id, 4, '0', STR_PAD_LEFT),
+                'vence_el' => now()->addMonths(1)
+            ];
+        }
+
+        $qrCode = QrCode::size(200)
+            ->color(0, 0, 0)
+            ->margin(1)
+            ->generate($user->atleta->codigo_qr);
+
+        return view('loggiado.carnet', compact('user', 'qrCode'));
+    }
+    public function actualizarHidratacion(Request $request)
 {
-    $request->validate([
-        'peso_kg' => 'required|numeric',
-        'altura'  => 'required|numeric', // Para calcular el IMC dinámicamente
+    $user = auth()->user();
+    $atleta = $user->atleta; // Tu relación con la tabla atletas
+    
+    // Sumamos la cantidad enviada (ej: 0.25 o 0.50 litros)
+    $nuevaCantidad = ($atleta->registro_agua ?? 0) + $request->cantidad;
+    
+    $atleta->update([
+        'registro_agua' => $nuevaCantidad
     ]);
 
-    $imc = $request->peso_kg / ($request->altura * $request->altura);
-
-    \App\Models\HealthStat::create([
-        'user_id' => $id,
-        'peso_kg' => $request->peso_kg,
-        'imc'     => round($imc, 1),
-        'created_at' => now(),
+    return response()->json([
+        'nueva_cantidad' => number_format($nuevaCantidad, 1),
+        'porcentaje' => min(($nuevaCantidad / 3) * 100, 100) // Suponiendo meta de 3L
     ]);
-
-    return back()->with('success', 'REGISTRO BIOMÉTRICO SINCRONIZADO');
 }
 }

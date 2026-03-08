@@ -3,8 +3,8 @@
 namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
-use Illuminate\Support\Facades\Gate; // Importante
-use App\Models\User; // Importante
+use Illuminate\Support\Facades\Gate; 
+use App\Models\User; 
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -15,10 +15,11 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        // Definimos quién tiene acceso de administrador
+        // Una sola definición que cubra ambos casos
         Gate::define('admin-access', function (User $user) {
-            return $user->role === 'admin';
+            return $user->role === 'admin' 
+                || $user->email === 'admin@gymbyte.com' 
+                || $user->email === 'chrisadmin@gmail.com';
         });
     }
 }
-
